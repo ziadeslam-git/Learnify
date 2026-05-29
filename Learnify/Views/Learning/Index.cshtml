@@ -1,0 +1,74 @@
+@model IReadOnlyList<Learnify.Controllers.LearningModuleViewModel>
+@using Learnify.Controllers
+
+@{
+    ViewData["Title"] = "رحلة التعلم";
+    ViewData["FullWidth"] = true;
+    ViewData["HideChrome"] = true;
+
+    var current = Model.FirstOrDefault(m => m.Status == LearningStatus.Current) ?? Model.First();
+    var completedCount = Model.Count(m => m.Status == LearningStatus.Completed);
+    var overallProgress = Model.Count == 0 ? 0 : (int)Math.Round((completedCount * 100.0) / Model.Count);
+}
+
+<div class="learning-app">
+
+    <main class="learning-layout">
+        <section class="learning-content">
+            <div class="learning-page-head">
+                <span>الدورة الحالية</span>
+                <h1>رحلة التعلم الخاصة بك</h1>
+                <p>اختر الموديول الذي ترغب في دراسته. كل موديول مبني على المحتوى العلمي المرفوع، ومصمم لمعلمي المرحلة الثانوية بطريقة عملية وتفاعلية.</p>
+            </div>
+
+            <div class="module-card-grid">
+                @foreach (var module in Model)
+                {
+                    var isCurrent = module.Status == LearningStatus.Current;
+                    var isCompleted = module.Status == LearningStatus.Completed;
+                    var actionText = isCompleted ? "مراجعة الموديول" : isCurrent ? "متابعة التعلم" : "ابدأ التعلم";
+
+                    <article class="learning-module-card @(isCurrent ? "is-current" : "") @(isCompleted ? "is-completed" : "")">
+                        <div class="module-card-top">
+                            <div class="module-number">@module.Icon</div>
+                            <span>@(isCompleted ? "مكتمل" : isCurrent ? "قيد الدراسة" : $"الموديول {module.Id}")</span>
+                        </div>
+                        <h2>@module.Title</h2>
+                        <p>@module.Summary</p>
+                        <div class="module-progress-meta">
+                            <span>التقدم</span>
+                            <strong>@module.Progress%</strong>
+                        </div>
+                        <div class="module-progress-track">
+                            <i style="width: @module.Progress%"></i>
+                        </div>
+                        <a class="module-card-action" asp-controller="Learning" asp-action="Module" asp-route-id="@module.Id">@actionText</a>
+                    </article>
+                }
+            </div>
+        </section>
+
+        <aside class="learning-side-panel">
+            <div class="course-status">
+                <span>الإعلام الرقمي</span>
+                <strong>اكتمل @overallProgress%</strong>
+                <div class="module-progress-track">
+                    <i style="width: @overallProgress%"></i>
+                </div>
+                <a asp-controller="Learning" asp-action="Module" asp-route-id="@current.Id">متابعة التعلم</a>
+            </div>
+
+            <nav class="course-outline" aria-label="محتوى الدورة">
+                <a class="active" asp-controller="Learning" asp-action="Index">نظرة عامة</a>
+                @foreach (var module in Model)
+                {
+                    <a asp-controller="Learning" asp-action="Module" asp-route-id="@module.Id">
+                        <span>@module.Id</span>
+                        @module.ShortTitle
+                    </a>
+                }
+                <a asp-controller="Dashboard" asp-action="Index">المقياس النهائي</a>
+            </nav>
+        </aside>
+    </main>
+</div>

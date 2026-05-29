@@ -1,0 +1,64 @@
+@model Learnify.ViewModels.QuizResultVM
+
+@{
+    ViewData["Title"] = "نتيجة الاختبار";
+    var levelClass = Model.LevelColor switch
+    {
+        "success" => "text-bg-success",
+        "warning" => "text-bg-warning",
+        "orange" => "text-bg-warning",
+        "danger" => "text-bg-danger",
+        _ => "text-bg-secondary"
+    };
+}
+
+<div class="container py-5" dir="rtl">
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body p-4 p-lg-5">
+            <div class="text-center mb-4">
+                <h1 class="fw-bold mb-2">نتيجة اختبارك</h1>
+                <p class="text-muted mb-0">@Model.ModuleNameAr</p>
+            </div>
+
+            <div class="bg-light rounded-4 p-4 text-center mb-4">
+                <div class="display-6 fw-bold mb-2">@Model.Score / @Model.MaxScore</div>
+                <div class="fs-4 fw-semibold mb-2">@Model.Percentage.ToString("0.##")%</div>
+                <span class="badge @levelClass px-3 py-2">@Model.Level</span>
+            </div>
+
+            <h2 class="h5 fw-bold mb-3">مراجعة الإجابات</h2>
+            <div class="d-grid gap-3 mb-4">
+                @foreach (var answer in Model.Answers)
+                {
+                    <div class="border rounded-4 p-3 @(answer.IsCorrect ? "border-success-subtle bg-success-subtle" : "border-danger-subtle bg-danger-subtle")">
+                        <div class="fw-bold mb-2">@answer.QuestionText</div>
+                        @if (answer.IsCorrect)
+                        {
+                            <div>إجابتك صحيحة: @(answer.SelectedAnswerText ?? "بدون إجابة")</div>
+                        }
+                        else
+                        {
+                            <div>إجابتك: @(answer.SelectedAnswerText ?? "بدون إجابة")</div>
+                            <div>الإجابة الصحيحة: @answer.CorrectAnswerText</div>
+                        }
+                    </div>
+                }
+            </div>
+
+            @if (Model.IsOverallComplete)
+            {
+                <div class="alert alert-info rounded-4 mb-4">
+                    أكملت جميع الموديولات. مستواك الإجمالي: @Model.OverallLevel - @(Model.OverallPercentage?.ToString("0.##"))%
+                </div>
+            }
+
+            <div class="d-flex flex-wrap gap-3">
+                <a asp-controller="Modules" asp-action="Index" class="btn btn-outline-secondary fw-semibold">العودة للموديولات</a>
+                <form asp-controller="Quiz" asp-action="Start" asp-route-moduleId="@Model.ModuleId" method="post" class="d-inline">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-primary fw-semibold">إعادة الاختبار</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

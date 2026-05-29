@@ -1,0 +1,74 @@
+@model Learnify.ViewModels.QuizQuestionVM
+
+@{
+    ViewData["Title"] = "سؤال الاختبار";
+}
+
+<div class="container py-5" dir="rtl">
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body p-4 p-lg-5">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+                <div>
+                    <h1 class="h3 fw-bold mb-1">@Model.ModuleNameAr</h1>
+                    <p class="text-muted mb-0">السؤال @Model.CurrentNumber من @Model.TotalCount</p>
+                </div>
+                <span class="badge text-bg-primary px-3 py-2">@Model.ProgressPercentage%</span>
+            </div>
+
+            <div class="progress mb-4" role="progressbar" aria-valuenow="@Model.ProgressPercentage" aria-valuemin="0" aria-valuemax="100" style="height: 10px;">
+                <div class="progress-bar" style="width:@Model.ProgressPercentage%"></div>
+            </div>
+
+            <form asp-controller="Quiz" asp-action="Answer" asp-route-moduleId="@Model.ModuleId" method="post" id="quizForm">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="SessionId" value="@Model.SessionId" />
+                <input type="hidden" name="QuestionId" value="@Model.QuestionId" />
+
+                <h2 class="h4 fw-bold mb-4">@Model.QuestionText</h2>
+
+                <div class="row row-cols-1 row-cols-md-2 g-3 mb-3">
+                    @foreach (var option in Model.Options)
+                    {
+                        <div class="col">
+                            <label class="border rounded-4 p-3 option-card h-100 w-100" role="button">
+                                <div class="form-check m-0 h-100 d-flex align-items-center">
+                                    <input class="form-check-input ms-2" type="radio" name="SelectedOptionId" value="@option.Id" id="opt-@option.Id" />
+                                    <span class="form-check-label fw-semibold" for="opt-@option.Id">@option.TextAr</span>
+                                </div>
+                            </label>
+                        </div>
+                    }
+                </div>
+
+                <div class="text-danger small mb-3 d-none" id="optionValidation">يرجى اختيار إجابة</div>
+
+                <button type="submit" class="btn btn-primary btn-lg fw-semibold" id="submitAnswer">التالي</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (() => {
+            const form = document.getElementById('quizForm');
+            if (!form) return;
+
+            const submitButton = document.getElementById('submitAnswer');
+            const validation = document.getElementById('optionValidation');
+
+            form.addEventListener('submit', event => {
+                const selected = form.querySelector('input[name="SelectedOptionId"]:checked');
+                if (!selected) {
+                    event.preventDefault();
+                    validation.classList.remove('d-none');
+                    return;
+                }
+
+                validation.classList.add('d-none');
+                submitButton.disabled = true;
+                submitButton.textContent = 'جارٍ الحفظ...';
+            });
+        })();
+    </script>
+}

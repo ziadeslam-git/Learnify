@@ -1,0 +1,366 @@
+@model Learnify.Controllers.LearningModulePageViewModel
+
+@{
+    ViewData["Title"] = Model.Current.Title;
+    ViewData["FullWidth"] = true;
+    ViewData["HideChrome"] = true;
+    var progress = Model.Current.Progress;
+    var totalSteps = Model.Current.Sections.Count + 1;
+}
+
+<style>
+    :root {
+        --brand-primary: #ff6b35;
+        --brand-dark: #1a1a2e;
+        --brand-green: #20c997;
+        --bg-light: #fef8f3;
+    }
+    body {
+        background-color: var(--bg-light);
+    }
+    
+    /* Animations */
+    @keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes scaleIn {
+        from { opacity: 0; transform: scale(0.95); }
+        to { opacity: 1; transform: scale(1); }
+    }
+
+    .lesson-section {
+        animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+        background: #fff;
+        border-radius: 16px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+        border: 1px solid rgba(255, 107, 53, 0.1);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    
+    .lesson-section:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(255, 107, 53, 0.08);
+    }
+
+    .lesson-figure img {
+        border-radius: 12px;
+        transition: transform 0.5s ease;
+    }
+    .lesson-figure:hover img {
+        transform: scale(1.02);
+    }
+
+    .lesson-hero {
+        animation: scaleIn 0.8s ease-out both;
+        position: relative;
+        overflow: hidden;
+        border-radius: 20px;
+    }
+    
+    .lesson-hero::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(to top, rgba(26,26,46,0.9), transparent);
+    }
+
+    .lesson-hero div {
+        z-index: 2;
+    }
+
+    .module-quiz {
+        animation: fadeInUp 1s ease-out both;
+        background: linear-gradient(145deg, #fff, #fdf5f1);
+        border-left: 5px solid var(--brand-primary);
+    }
+    
+    .quiz-question {
+        transition: all 0.3s ease;
+    }
+    .quiz-question:hover {
+        background-color: #fff;
+        border-radius: 8px;
+        padding: 10px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+    }
+
+    /* Fixing Progress Track Color */
+    .module-progress-track i {
+        background-color: var(--brand-green) !important;
+    }
+    
+    .lesson-actions a.primary {
+        background-color: var(--brand-primary);
+        transition: background-color 0.3s, transform 0.3s;
+    }
+    .lesson-actions a.primary:hover {
+        background-color: #e55a2b;
+        transform: translateY(-2px);
+    }
+</style>
+
+<div class="learning-app" data-module-page data-module-id="@Model.Current.Id" data-module-status="@Model.Current.Status.ToString()">
+
+    <main class="lesson-layout">
+        <article class="lesson-reader">
+            <nav class="lesson-breadcrumb" aria-label="مسار الصفحة">
+                <a asp-controller="Learning" asp-action="Index">تعلمي</a>
+                <span>/</span>
+                <strong>@Model.Current.ShortTitle</strong>
+            </nav>
+
+            <section class="lesson-hero">
+                <img src="@Model.Current.HeroImage" alt="@Model.Current.Title" />
+                <div>
+                    <span>موديول @Model.Current.Id</span>
+                    <h1>@Model.Current.Title</h1>
+                </div>
+            </section>
+
+            <section class="lesson-card">
+                <div class="lesson-meta">
+                    <span>موديول @Model.Current.Id</span>
+                    <span>@Model.Current.Duration</span>
+                </div>
+                <h2>@Model.Current.Title</h2>
+                <p class="lesson-lead">@Model.Current.Summary</p>
+
+                <div class="lesson-objectives">
+                    <h3>أهداف التعلم</h3>
+                    <ul>
+                        @foreach (var objective in Model.Current.Objectives)
+                        {
+                            <li>@objective</li>
+                        }
+                    </ul>
+                </div>
+
+                @foreach (var lessonSection in Model.Current.Sections)
+                {
+                    <section class="lesson-section" id="@lessonSection.Anchor">
+                        <h3>@lessonSection.Heading</h3>
+                        @foreach (var paragraph in lessonSection.Paragraphs)
+                        {
+                            <p>@paragraph</p>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(lessonSection.Image))
+                        {
+                            <figure class="lesson-figure">
+                                <img src="@lessonSection.Image" alt="@lessonSection.Heading" />
+                            </figure>
+                        }
+                    </section>
+                }
+
+                <section class="module-quiz" id="module-quiz" data-next-url="@(Model.Next != null ? Url.Action("Module", "Learning", new { id = Model.Next.Id }) : Url.Action("Index", "Learning"))" data-next-title="@(Model.Next?.Title ?? "رحلة التعلم")">
+                    <div class="quiz-head">
+                        <span>اختبار الموديول</span>
+                        <h3>اختبر فهمك قبل الانتقال</h3>
+                        <p>أجب عن الأسئلة التالية بناءً على محتوى هذا الموديول. ستظهر النتيجة فورًا بعد الإنهاء.</p>
+                    </div>
+
+                    @for (var q = 0; q < Model.Current.Quiz.Count; q++)
+                    {
+                        var question = Model.Current.Quiz[q];
+                        <fieldset class="quiz-question" data-correct="@question.CorrectIndex">
+                            <legend><span>@(q + 1)</span>@question.Text</legend>
+                            <div class="quiz-options">
+                                @for (var option = 0; option < question.Options.Count; option++)
+                                {
+                                    <label>
+                                        <input type="radio" name="module-q-@q" value="@option" />
+                                        <span>@question.Options[option]</span>
+                                    </label>
+                                }
+                            </div>
+                        </fieldset>
+                    }
+
+                    <button type="button" class="quiz-submit">إظهار النتيجة</button>
+                </section>
+
+                <div class="quiz-result-card" data-quiz-result hidden>
+                    <span data-result-label>نتيجتك</span>
+                    <strong><b data-result-score>0</b>%</strong>
+                    <p data-result-message></p>
+                    <a class="primary" data-next-module href="#">انتقل إلى الموديول التالي</a>
+                </div>
+
+                <div class="lesson-actions">
+                    @if (Model.Previous != null)
+                    {
+                        <a asp-controller="Learning" asp-action="Module" asp-route-id="@Model.Previous.Id">الموديول السابق</a>
+                    }
+                    else
+                    {
+                        <a asp-controller="Learning" asp-action="Index">كل الموديولات</a>
+                    }
+
+                    @if (Model.Next != null)
+                    {
+                        <a class="primary" asp-controller="Learning" asp-action="Module" asp-route-id="@Model.Next.Id">الموديول التالي</a>
+                    }
+                    else
+                    {
+                        <a class="primary" asp-controller="Dashboard" asp-action="Index">العودة للمقياس</a>
+                    }
+                </div>
+            </section>
+        </article>
+
+        <aside class="lesson-outline">
+            <div class="course-status">
+                <span>الإعلام الرقمي</span>
+                <strong>اكتمل <b data-module-progress>@progress</b>%</strong>
+                <div class="module-progress-track">
+                    <i data-module-progress-bar style="width: @progress%"></i>
+                </div>
+                <a href="#top">متابعة القراءة</a>
+            </div>
+
+            <nav class="module-stations" aria-label="فهرس الموديول">
+                @for (var i = 0; i < Model.Current.Sections.Count; i++)
+                {
+                    var station = Model.Current.Sections[i];
+                    <a class="@(i == 0 ? "active" : "")" href="#@station.Anchor" data-section-link>
+                        <span>@(i + 1)</span>
+                        @station.Heading
+                    </a>
+                }
+                <a href="#module-quiz" data-section-link>
+                    <span>@totalSteps</span>
+                    اختبار الموديول
+                </a>
+            </nav>
+        </aside>
+    </main>
+</div>
+
+@section Scripts {
+    <script>
+        (() => {
+            const page = document.querySelector('[data-module-page]');
+            if (!page) return;
+
+            const moduleId = page.dataset.moduleId;
+            const links = Array.from(page.querySelectorAll('[data-section-link]'));
+            const targets = links
+                .map(link => document.querySelector(link.getAttribute('href')))
+                .filter(Boolean);
+            const progressText = page.querySelector('[data-module-progress]');
+            const progressBar = page.querySelector('[data-module-progress-bar]');
+
+            const setActive = () => {
+                const offset = 170;
+                let activeIndex = 0;
+                targets.forEach((target, index) => {
+                    if (target && target.getBoundingClientRect().top - offset <= 0) activeIndex = index;
+                });
+                links.forEach((link, index) => link.classList.toggle('active', index === activeIndex));
+                
+                // Only update progress if the module is NOT completed
+                const isCompleted = page.dataset.moduleStatus === 'Completed';
+                if (!isCompleted) {
+                    const percent = Math.round(((activeIndex + 1) / targets.length) * 100);
+                    progressText.textContent = percent;
+                    progressBar.style.width = `${percent}%`;
+                }
+            };
+
+            window.addEventListener('scroll', setActive, { passive: true });
+            setActive();
+
+            const quiz = page.querySelector('.module-quiz');
+            const resultCard = page.querySelector('[data-quiz-result]');
+            if (!quiz || !resultCard) return;
+
+            // If already completed, hide quiz questions and show result
+            if (page.dataset.moduleStatus === 'Completed') {
+                quiz.hidden = true;
+                resultCard.hidden = false;
+                resultCard.querySelector('[data-result-score]').textContent = '100'; // Or load actual score
+                resultCard.querySelector('[data-result-message]').textContent = 'لقد أتممت هذا الموديول بنجاح من قبل!';
+                const nextLink = resultCard.querySelector('[data-next-module]');
+                nextLink.href = quiz.dataset.nextUrl;
+                nextLink.textContent = `انتقل إلى ${quiz.dataset.nextTitle}`;
+                nextLink.style.display = 'inline-flex';
+                return; // Stop here, no need to bind quiz events
+            }
+
+            const submitBtn = quiz.querySelector('.quiz-submit');
+            
+            submitBtn.addEventListener('click', async () => {
+                const questions = Array.from(quiz.querySelectorAll('.quiz-question'));
+                let correct = 0;
+                let answered = 0;
+
+                questions.forEach(question => {
+                    const selected = question.querySelector('input:checked');
+                    question.classList.remove('is-correct', 'is-wrong');
+                    if (!selected) return;
+                    answered++;
+                    const isCorrect = Number(selected.value) === Number(question.dataset.correct);
+                    question.classList.add(isCorrect ? 'is-correct' : 'is-wrong');
+                    if (isCorrect) correct++;
+                });
+
+                if (answered < questions.length) {
+                    resultCard.hidden = false;
+                    resultCard.querySelector('[data-result-score]').textContent = 0;
+                    resultCard.querySelector('[data-result-message]').textContent = 'جاوب على كل الأسئلة الأول عشان تظهر النتيجة بدقة.';
+                    resultCard.querySelector('[data-next-module]').style.display = 'none';
+                    resultCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    return;
+                }
+
+                const score = Math.round((correct / questions.length) * 100);
+                
+                // Disable button during save
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'جاري حفظ النتيجة...';
+
+                try {
+                    // Save to backend
+                    const response = await fetch('@Url.Action("SaveQuizResult", "Learning")', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded',
+                        },
+                        body: new URLSearchParams({
+                            moduleId: moduleId,
+                            score: score
+                        })
+                    });
+                    
+                    if (!response.ok) throw new Error('Failed to save');
+                    
+                    // Show result
+                    const nextLink = resultCard.querySelector('[data-next-module]');
+                    resultCard.hidden = false;
+                    resultCard.querySelector('[data-result-score]').textContent = score;
+                    resultCard.querySelector('[data-result-message]').textContent =
+                        score >= 70
+                            ? `ممتاز. تم حفظ النتيجة وأنت جاهز للانتقال إلى: ${quiz.dataset.nextTitle}.`
+                            : 'تم حفظ النتيجة، لكن يُفضل مراجعة المحطات التي ظهرت باللون الأحمر.';
+                    nextLink.href = quiz.dataset.nextUrl;
+                    nextLink.textContent = score >= 70 ? `انتقل إلى ${quiz.dataset.nextTitle}` : 'راجع الموديول مرة أخرى';
+                    nextLink.style.display = 'inline-flex';
+                    resultCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    
+                    // Mark as completed locally to prevent re-submission if scrolled
+                    page.dataset.moduleStatus = 'Completed';
+                } 
+                catch (error) {
+                    alert('حدث خطأ أثناء حفظ النتيجة، يرجى المحاولة مرة أخرى.');
+                } 
+                finally {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'إظهار النتيجة';
+                }
+            });
+        })();
+    </script>
+}

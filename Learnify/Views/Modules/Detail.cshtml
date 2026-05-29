@@ -1,0 +1,43 @@
+@model Learnify.ViewModels.ModuleDetailVM
+
+@{
+    ViewData["Title"] = Model.NameAr;
+}
+
+<div class="container py-5" dir="rtl">
+    <a asp-controller="Modules" asp-action="Index" class="text-decoration-none d-inline-flex align-items-center gap-2 mb-4">
+        <span>العودة للموديولات</span>
+    </a>
+
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body p-4 p-lg-5">
+            <h1 class="fw-bold mb-3">@Model.NameAr</h1>
+            <p class="text-muted mb-4">@Model.QuestionCount أسئلة - اختبار مهاراتك في هذا الموديول</p>
+
+            <div class="bg-light rounded-4 p-4 mb-4">
+                <p class="mb-0 text-muted">
+                    محتوى الموديول التعليمي والعرض التفصيلي موجودين في الواجهة المخصصة. هذه الصفحة مسؤولة عن بدء مسار الاختبار وحفظ النتيجة.
+                </p>
+            </div>
+
+            @if (Model.HasCompleted)
+            {
+                <div class="alert alert-success rounded-4 mb-4">
+                    نتيجتك السابقة: @Model.LastLevel - @Model.LastScore/@Model.QuestionCount - @(Model.LastPercentage?.ToString("0.##"))%
+                </div>
+            }
+
+            <form asp-controller="Quiz" asp-action="Start" asp-route-moduleId="@Model.Id" method="post" class="d-flex flex-column gap-3">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-primary btn-lg fw-semibold">
+                    @(Model.HasCompleted ? "أعد الاختبار" : "ابدأ الاختبار")
+                </button>
+
+                @if (Model.HasCompleted)
+                {
+                    <span class="text-danger small">إعادة الاختبار ستمسح أي محاولة غير مكتملة لنفس الموديول وتبدأ محاولة جديدة.</span>
+                }
+            </form>
+        </div>
+    </div>
+</div>

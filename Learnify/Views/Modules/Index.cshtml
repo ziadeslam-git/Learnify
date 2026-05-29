@@ -1,0 +1,59 @@
+@model IReadOnlyList<Learnify.ViewModels.ModuleCardVM>
+@using Learnify.Models
+@inject Microsoft.AspNetCore.Identity.UserManager<ApplicationUser> UserManager
+
+@{
+    ViewData["Title"] = "الموديولات";
+    var user = User.Identity?.IsAuthenticated == true ? await UserManager.GetUserAsync(User) : null;
+}
+
+<div class="container py-5" dir="rtl">
+    <div class="mb-4">
+        <h1 class="fw-bold mb-2">مرحباً @(user?.DisplayName ?? User.Identity?.Name) 👋</h1>
+        <p class="text-muted mb-0">اختر موديولاً لتبدأ تقييم مهاراتك أو تراجع نتيجتك السابقة.</p>
+    </div>
+
+    @if (TempData["QuizError"] is string quizError)
+    {
+        <div class="alert alert-warning">@quizError</div>
+    }
+
+    <div class="row g-4">
+        @foreach (var module in Model)
+        {
+            <div class="col-12 col-md-6 col-xl-3">
+                <div class="card h-100 shadow-sm border-0 rounded-4">
+                    <div class="card-body d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div class="fs-1">@(string.IsNullOrWhiteSpace(module.IconClass) ? "🧩" : module.IconClass)</div>
+                            <span class="badge text-bg-light">موديول @module.OrderIndex</span>
+                        </div>
+
+                        <h5 class="fw-bold mb-3">@module.NameAr</h5>
+
+                        @if (module.HasCompleted)
+                        {
+                            <div class="mb-3">
+                                <span class="badge @module.LevelColorClass px-3 py-2">
+                                    @module.LastLevel - @(module.LastPercentage?.ToString("0.##"))%
+                                </span>
+                            </div>
+                            <p class="text-muted small mb-4">النتيجة الأخيرة: @module.LastScore / @module.MaxScore</p>
+                        }
+                        else
+                        {
+                            <p class="text-muted small mb-4">لم يتم إكمال هذا الموديول بعد.</p>
+                        }
+
+                        <a asp-controller="Modules"
+                           asp-action="Detail"
+                           asp-route-id="@module.Id"
+                           class="btn @(module.HasCompleted ? "btn-outline-primary" : "btn-success") mt-auto fw-semibold">
+                            @(module.HasCompleted ? "عرض الموديول" : "ابدأ الاختبار")
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>

@@ -1,0 +1,328 @@
+@{
+    ViewData["Title"] = "مقياس مهارات الإعلام الرقمي";
+    ViewData["FullWidth"] = true;
+    ViewData["HideChrome"] = true;
+
+    var dimensions = new[]
+    {
+        new
+        {
+            Title = "أساسيات الإعلام الرقمي بمجتمعات التعلم الإلكترونية",
+            Short = "الأساسيات",
+            Items = new[]
+            {
+                "أستطيع التعرف على أشكال الإعلام الرقمي",
+                "أستطيع تقييم مصادر المعلومات من حيث الموثوق منها",
+                "أستخدم الكلمات المفتاحية المناسبة للوصول إلى المعلومات الدقيقة",
+                "أستخدم استراتيجيات بحث متقدمة",
+                "أستطيع التمييز بين المحتوى المفيد وغير المفيد عند البحث"
+            }
+        },
+        new
+        {
+            Title = "إنتاج المحتوى الإعلامي الرقمي",
+            Short = "إنتاج المحتوى",
+            Items = new[]
+            {
+                "أستطيع تصميم إنفو جرافيك تعليمي",
+                "أنتج فيديوهات قصيرة باستخدام CapCut",
+                "أنشئ بودكاست في تخصصي",
+                "أستخدم محتوى رقمي مرخص مع مراعاة حقوق النشر",
+                "أستطيع نشر المحتوى الرقمي بمجتمع التعلم الإلكتروني"
+            }
+        },
+        new
+        {
+            Title = "استخدام وسائل التواصل الرقمي",
+            Short = "التواصل الرقمي",
+            Items = new[]
+            {
+                "أوظف المنصات الاجتماعية مثل Facebook groups و Telegram للتواصل مع أقرانه بمجتمعات التعلم الإلكترونية",
+                "أنظم مجموعات نقاش أو أنشطة تعاونية عبر الإنترنت",
+                "أستطيع إدارة بيئة تفاعلية عبر المنصات الرقمية",
+                "أستطيع إدارة التعليقات والمناقشات الرقمية",
+                "أستخدم لغة مناسبة للجمهور المستهدف والمنصة المستخدمة"
+            }
+        },
+        new
+        {
+            Title = "إنشاء شبكة مهنية رقمية",
+            Short = "الشبكة المهنية",
+            Items = new[]
+            {
+                "أمتلك حسابًا على منصة مهنية مثل Twitter أو LinkedIn",
+                "أستخدم الهاشتاجات التعليمية للمشاركة في الحوارات التربوية بمجتمع التعلم الإلكتروني",
+                "أستخدم الفيديوهات والصور بطريقة تربوية ناقدة",
+                "أشارك محتوى من مرة إلى مرتين أسبوعيًا",
+                "أنضم إلى مجموعة أو هاشتاج واحد على الأقل"
+            }
+        },
+        new
+        {
+            Title = "حماية الخصوصية والأمن الرقمي",
+            Short = "الأمن الرقمي",
+            Items = new[]
+            {
+                "أستطيع حماية البيانات الشخصية لي ولطلابي",
+                "أستخدم برامج الحماية وأتجنب المواقع المشبوهة",
+                "أستطيع تعليم طلابي السلوك الآمن على الإنترنت",
+                "أدير كلمات المرور والأمان على الإنترنت",
+                "أتمتع بهوية رقمية إيجابية على الإنترنت"
+            }
+        },
+        new
+        {
+            Title = "التقييم النقدي لمصداقية المحتوى",
+            Short = "التقييم النقدي",
+            Items = new[]
+            {
+                "أستطيع الكشف عن الأخبار المزيفة والتحيزات",
+                "أستطيع تقييم مصادر المعلومات",
+                "أستطيع تقييم السياق والغرض من الرسالة الإعلامية",
+                "أستخدم أدوات Fact-checking",
+                "أستطيع تحليل السياق والغرض من الرسالة الإعلامية"
+            }
+        },
+        new
+        {
+            Title = "المواطنة الرقمية والأخلاقيات",
+            Short = "الأخلاقيات",
+            Items = new[]
+            {
+                "أحترم حقوق النشر والملكية الفكرية",
+                "أتعامل بشكل أخلاقي مع المحتوى",
+                "أعزز السلوك المسؤول لدى طلابي",
+                "أفهم التأثير الاجتماعي للإعلام الرقمي",
+                "أجيد التعامل مع التنمر الإلكتروني"
+            }
+        },
+        new
+        {
+            Title = "استخدام الذكاء الاصطناعي في الإعلام",
+            Short = "الذكاء الاصطناعي",
+            Items = new[]
+            {
+                "أفهم أساسيات الـ AI وتطبيقاته التعليمية",
+                "أستخدم أدوات الذكاء الاصطناعي بطريقة مسؤولة في توليد المحتوى",
+                "أستطيع تقييم مخرجات الـ AI من حيث المصداقية والتحيزات",
+                "أستطيع دمج الـ AI في التلعيب والتقييم",
+                "أتعرف على المخاطر الأخلاقية للـ AI"
+            }
+        }
+    };
+
+    var totalItems = 0;
+    foreach (var dimension in dimensions)
+    {
+        totalItems += dimension.Items.Length;
+    }
+    var questionIndex = 0;
+}
+
+<div class="learning-app">
+    <header class="learning-topbar">
+        <a class="learning-logo" asp-controller="Learning" asp-action="Index">مهارات الإعلام الرقمي</a>
+        <nav class="learning-nav" aria-label="التنقل الرئيسي">
+            <a asp-controller="Home" asp-action="Index">الرئيسية</a>
+            <a class="active" asp-controller="Dashboard" asp-action="Index">المقياس</a>
+            <a asp-controller="Learning" asp-action="Index">تعلمي</a>
+        </nav>
+        <div class="learning-tools">
+            <span class="learning-search" aria-hidden="true"></span>
+            <form asp-controller="Auth" asp-action="Logout" method="post">
+                <button type="submit">خروج</button>
+            </form>
+        </div>
+    </header>
+
+<div class="assessment-shell" data-total-questions="@totalItems">
+    <aside class="assessment-sidebar">
+        <a class="assessment-brand" asp-controller="Dashboard" asp-action="Index">مهارات الإعلام الرقمي<span>.</span></a>
+        <div class="assessment-user">
+            <span>مرحبًا</span>
+            <strong>@User.Identity?.Name</strong>
+        </div>
+        <div class="assessment-progress-card">
+            <div class="assessment-progress-meta">
+                <span>التقدم</span>
+                <strong><b data-progress-percent>0</b>%</strong>
+            </div>
+            <div class="assessment-progress-track">
+                <i data-progress-bar></i>
+            </div>
+            <small><b data-answered-count>0</b> من @totalItems عبارة</small>
+        </div>
+        <nav class="assessment-nav" aria-label="محاور المقياس">
+            @for (var i = 0; i < dimensions.Length; i++)
+            {
+                <a href="#dimension-@i">
+                    <span>@(i + 1)</span>
+                    @dimensions[i].Short
+                </a>
+            }
+        </nav>
+        <form asp-controller="Auth" asp-action="Logout" method="post">
+            <button class="assessment-logout" type="submit">تسجيل الخروج</button>
+        </form>
+    </aside>
+
+    <main class="assessment-main">
+        <section class="assessment-hero">
+            <div>
+                <p class="assessment-kicker">مقياس قبلي لمعلمي المرحلة الثانوية</p>
+                <h1>مقياس مهارات الإعلام الرقمي</h1>
+                <p>
+                    اختر مستوى تحقق كل عبارة لديك. تم بناء هذه الصفحة من ملف المقياس المرفوع، مع واجهة اختبار منظمة قابلة للتوصيل لاحقًا بالحفظ والنتائج.
+                </p>
+            </div>
+            <div class="assessment-summary">
+                <strong>@dimensions.Length</strong>
+                <span>محاور</span>
+                <small>@totalItems عبارة تقييمية</small>
+            </div>
+        </section>
+
+        <form class="assessment-form">
+            @for (var d = 0; d < dimensions.Length; d++)
+            {
+                <section class="assessment-dimension" id="dimension-@d">
+                    <div class="dimension-head">
+                        <span>@(d + 1)</span>
+                        <div>
+                            <p>محور @(d + 1)</p>
+                            <h2>@dimensions[d].Title</h2>
+                        </div>
+                    </div>
+
+                    <div class="question-list">
+                        @foreach (var item in dimensions[d].Items)
+                        {
+                            questionIndex++;
+                            var name = $"q{questionIndex}";
+
+                            <fieldset class="assessment-question">
+                                <legend>
+                                    <span>@questionIndex</span>
+                                    @item
+                                </legend>
+                                <div class="likert-options">
+                                    <label>
+                                        <input type="radio" name="@name" value="5" />
+                                        <span>دائمًا</span>
+                                    </label>
+                                    <label>
+                                        <input type="radio" name="@name" value="4" />
+                                        <span>غالبًا</span>
+                                    </label>
+                                    <label>
+                                        <input type="radio" name="@name" value="3" />
+                                        <span>أحيانًا</span>
+                                    </label>
+                                    <label>
+                                        <input type="radio" name="@name" value="2" />
+                                        <span>نادرًا</span>
+                                    </label>
+                                    <label>
+                                        <input type="radio" name="@name" value="1" />
+                                        <span>أبدًا</span>
+                                    </label>
+                                </div>
+                            </fieldset>
+                        }
+                    </div>
+                </section>
+            }
+
+            <div class="assessment-actions">
+                <button type="button" class="assessment-secondary">حفظ مؤقت</button>
+                <button type="button" class="assessment-primary" data-finish-assessment>إنهاء المقياس</button>
+            </div>
+        </form>
+
+        <div class="assessment-result-card" data-assessment-result hidden>
+            <span>نتيجة مقياس مهارات الإعلام الرقمي</span>
+            <strong><b data-assessment-score>0</b>%</strong>
+            <p data-assessment-message></p>
+            <a asp-controller="Learning" asp-action="Index">ابدأ رحلة التعلم</a>
+        </div>
+    </main>
+</div>
+</div>
+
+@section Scripts {
+    <script>
+        (() => {
+            const shell = document.querySelector('.assessment-shell');
+            if (!shell) return;
+
+            const total = Number(shell.dataset.totalQuestions || 0);
+            const answeredCount = shell.querySelector('[data-answered-count]');
+            const progressPercent = shell.querySelector('[data-progress-percent]');
+            const progressBar = shell.querySelector('[data-progress-bar]');
+            const storageKey = 'digital-media-assessment-draft';
+
+            const updateProgress = () => {
+                const answered = new Set(
+                    Array.from(shell.querySelectorAll('.assessment-question input:checked'))
+                        .map(input => input.name)
+                ).size;
+                const percent = total ? Math.round((answered / total) * 100) : 0;
+                answeredCount.textContent = answered;
+                progressPercent.textContent = percent;
+                progressBar.style.width = `${percent}%`;
+            };
+
+            const restoreDraft = () => {
+                const saved = JSON.parse(localStorage.getItem(storageKey) || '{}');
+                Object.entries(saved).forEach(([name, value]) => {
+                    const input = shell.querySelector(`input[name="${name}"][value="${value}"]`);
+                    if (input) input.checked = true;
+                });
+            };
+
+            const saveDraft = () => {
+                const data = {};
+                shell.querySelectorAll('.assessment-question input:checked').forEach(input => {
+                    data[input.name] = input.value;
+                });
+                localStorage.setItem(storageKey, JSON.stringify(data));
+            };
+
+            restoreDraft();
+            shell.addEventListener('change', updateProgress);
+            shell.querySelector('.assessment-secondary')?.addEventListener('click', () => {
+                saveDraft();
+                shell.querySelector('[data-assessment-result]')?.setAttribute('hidden', '');
+                alert('تم حفظ الإجابات مؤقتًا على هذا الجهاز.');
+            });
+            shell.querySelector('[data-finish-assessment]')?.addEventListener('click', () => {
+                const checked = Array.from(shell.querySelectorAll('.assessment-question input:checked'));
+                const result = shell.querySelector('[data-assessment-result]');
+                const scoreEl = shell.querySelector('[data-assessment-score]');
+                const messageEl = shell.querySelector('[data-assessment-message]');
+
+                if (checked.length < total) {
+                    result.hidden = false;
+                    scoreEl.textContent = 0;
+                    messageEl.textContent = `متبقي ${total - checked.length} عبارة قبل حساب النتيجة.`;
+                    result.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    return;
+                }
+
+                const max = total * 5;
+                const sum = checked.reduce((acc, input) => acc + Number(input.value), 0);
+                const percent = Math.round((sum / max) * 100);
+                saveDraft();
+                result.hidden = false;
+                scoreEl.textContent = percent;
+                messageEl.textContent = percent >= 75
+                    ? 'مستوى مهاراتك جيد. يمكنك بدء رحلة التعلم لتعميق التطبيق العملي.'
+                    : percent >= 50
+                        ? 'لديك أساس مناسب، ورحلة التعلم ستساعدك على تقوية المحاور الضعيفة.'
+                        : 'تحتاج إلى تدريب منظم على المحاور الأساسية. ابدأ بالموديول الأول ثم تقدم خطوة بخطوة.';
+                result.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            });
+            updateProgress();
+        })();
+    </script>
+}

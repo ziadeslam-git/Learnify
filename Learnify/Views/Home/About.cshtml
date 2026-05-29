@@ -1,0 +1,368 @@
+@{
+    ViewData["Title"] = "عن المنصة";
+    ViewData["FullWidth"] = true;
+    ViewData["HideChrome"] = true;
+    
+    var isAuth = User.Identity?.IsAuthenticated == true;
+    var startAction = isAuth ? "Index" : "Login";
+    var startController = isAuth ? "Dashboard" : "Auth";
+}
+
+<style>
+    :root {
+        --about-bg: #fafbfc;
+        --brand-primary: #ff6b35;
+        --brand-dark: #1a1a2e;
+        --brand-green: #20c997;
+        --arch-bg: #f4e8d3;
+    }
+    
+    body {
+        background-color: var(--about-bg);
+        font-family: 'Plus Jakarta Sans', 'Cairo', sans-serif;
+        margin: 0;
+        padding: 0;
+        overflow-x: hidden;
+    }
+
+    /* Navbar */
+    .hero-navbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1.5rem 5%;
+        background-color: transparent;
+    }
+
+    .hero-brand {
+        font-weight: 900;
+        font-size: 1.5rem;
+        color: var(--brand-dark);
+        text-decoration: none;
+        letter-spacing: 1px;
+    }
+
+    .hero-brand span {
+        color: var(--brand-primary);
+    }
+
+    .hero-nav-links {
+        display: flex;
+        gap: 2.5rem;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    .hero-nav-links a {
+        text-decoration: none;
+        color: #555;
+        font-weight: 600;
+        font-size: 0.95rem;
+        transition: color 0.3s ease;
+    }
+
+    .hero-nav-links a:hover, .hero-nav-links a.active {
+        color: var(--brand-primary);
+    }
+    
+    .hero-nav-links a.active {
+        position: relative;
+    }
+    .hero-nav-links a.active::before {
+        content: '';
+        position: absolute;
+        width: 6px;
+        height: 6px;
+        background-color: var(--brand-primary);
+        border-radius: 50%;
+        left: -12px;
+        top: 50%;
+        transform: translateY(-50%);
+    }
+
+    .hero-actions {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .btn-join {
+        background-color: var(--brand-dark);
+        color: #fff;
+        padding: 0.7rem 1.8rem;
+        border-radius: 50px;
+        text-decoration: none;
+        font-weight: 700;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .btn-join:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(26, 26, 46, 0.15);
+        color: #fff;
+    }
+
+    /* About Section */
+    .about-section {
+        display: grid;
+        grid-template-columns: 1fr 1.2fr;
+        padding: 5rem 5%;
+        align-items: center;
+        gap: 4rem;
+        min-height: calc(100vh - 90px);
+    }
+
+    /* Image Wrapper - The Arch */
+    .about-image-side {
+        position: relative;
+        display: flex;
+        justify-content: center;
+        align-items: flex-end;
+        padding-top: 2rem;
+    }
+
+    .arch-frame {
+        background-color: var(--arch-bg);
+        border-top-left-radius: 200px;
+        border-top-right-radius: 200px;
+        width: 80%;
+        max-width: 400px;
+        height: 550px;
+        position: relative;
+        display: flex;
+        justify-content: center;
+        align-items: flex-end;
+        z-index: 1;
+    }
+
+    .instructor-img {
+        width: 120%;
+        max-width: 500px;
+        position: relative;
+        z-index: 2;
+        bottom: 0;
+        margin-bottom: -10px; /* Slight overlap at the bottom */
+    }
+
+    /* Floating badges & images */
+    .float-item {
+        position: absolute;
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.06);
+        z-index: 3;
+        animation: float 5s ease-in-out infinite;
+    }
+
+    .stat-badge {
+        bottom: 10%;
+        left: -15%;
+        padding: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        animation-delay: 0.5s;
+    }
+
+    .stat-icon {
+        width: 45px;
+        height: 45px;
+        background-color: rgba(255, 107, 53, 0.1);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--brand-primary);
+    }
+
+    .stat-text h4 {
+        margin: 0;
+        font-size: 0.9rem;
+        color: #777;
+        font-weight: 600;
+    }
+
+    .stat-text h3 {
+        margin: 5px 0 0;
+        font-size: 1.5rem;
+        font-weight: 900;
+        color: var(--brand-dark);
+    }
+
+    .img-badge {
+        padding: 8px;
+        border-radius: 50%;
+    }
+
+    .img-badge img {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+    .img-badge-1 {
+        top: 5%;
+        right: -10%;
+        animation-delay: 1s;
+    }
+
+    .img-badge-2 {
+        bottom: -5%;
+        right: 0%;
+        animation-delay: 1.5s;
+    }
+
+    /* Content Side */
+    .about-content {
+        padding-inline-start: 2rem;
+    }
+
+    .pill-badge {
+        display: inline-block;
+        background-color: rgba(255, 107, 53, 0.15);
+        color: var(--brand-primary);
+        padding: 0.4rem 1.2rem;
+        border-radius: 50px;
+        font-weight: 800;
+        font-size: 0.9rem;
+        margin-bottom: 1.5rem;
+        transform: rotate(-3deg);
+    }
+
+    .about-title {
+        font-size: 3.5rem;
+        font-weight: 900;
+        color: var(--brand-dark);
+        line-height: 1.2;
+        margin-bottom: 2rem;
+    }
+
+    .about-title span {
+        color: var(--brand-primary);
+    }
+
+    .about-text {
+        font-size: 1.15rem;
+        color: #555;
+        line-height: 1.8;
+        margin-bottom: 1.5rem;
+    }
+
+    .about-text-small {
+        font-size: 1rem;
+        color: #777;
+        line-height: 1.7;
+        margin-bottom: 3rem;
+    }
+
+    .btn-browse {
+        background-color: var(--brand-green);
+        color: #fff;
+        padding: 1rem 2.5rem;
+        border-radius: 50px;
+        text-decoration: none;
+        font-weight: 700;
+        display: inline-block;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .btn-browse:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 25px rgba(32, 201, 151, 0.3);
+        color: #fff;
+    }
+
+    @keyframes float {
+        0% { transform: translateY(0px); }
+        50% { transform: translateY(-15px); }
+        100% { transform: translateY(0px); }
+    }
+
+    /* Responsive */
+    @media (max-width: 991px) {
+        .about-section {
+            grid-template-columns: 1fr;
+            text-align: center;
+            gap: 5rem;
+            padding-top: 2rem;
+        }
+        .about-content {
+            padding-inline-start: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .about-title {
+            font-size: 2.5rem;
+        }
+        .arch-frame {
+            height: 450px;
+        }
+        .stat-badge {
+            left: 5%;
+            bottom: -5%;
+        }
+    }
+</style>
+
+<nav class="hero-navbar">
+    <a href="/" class="hero-brand">
+        مهارات الإعلام الرقمي<span>.</span>
+    </a>
+    <ul class="hero-nav-links">
+        <li><a href="/">الرئيسية</a></li>
+        <li><a href="/Home/About" class="active">عن المنصة</a></li>
+        <li><a href="/#modules">الموديولات</a></li>
+        <li><a href="/#contact">تواصل معنا</a></li>
+    </ul>
+    <div class="hero-actions">
+        <a asp-controller="@startController" asp-action="@startAction" class="btn-join">انضم إلينا</a>
+    </div>
+</nav>
+
+<main class="about-section">
+    <!-- Image Side -->
+    <div class="about-image-side">
+        <!-- Main Arch -->
+        <div class="arch-frame">
+            <img src="/images/about_instructor.png" alt="Instructor pointing up" class="instructor-img">
+        </div>
+        
+        <!-- Floating Badges -->
+        <div class="float-item stat-badge">
+            <div class="stat-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+            </div>
+            <div class="stat-text">
+                <h4>عدد المشتركين</h4>
+                <h3>13.5k+</h3>
+            </div>
+        </div>
+
+        <div class="float-item img-badge img-badge-1">
+            <img src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=150&q=80" alt="Student learning">
+        </div>
+
+        <div class="float-item img-badge img-badge-2">
+            <img src="https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=150&q=80" alt="Student working">
+        </div>
+    </div>
+
+    <!-- Content Side -->
+    <div class="about-content">
+        <span class="pill-badge">لماذا نحن</span>
+        <h1 class="about-title">
+            طور مهاراتك مع <span>أكاديميتنا</span> وانطلق نحو مستقبل أفضل
+        </h1>
+        <p class="about-text">
+            انضم إلى رحلة تعليمية تحويلية حيث تصبح المعرفة الرقمية هي المحفز الأساسي لنجاحك المهني والشخصي. نحن نبني المهارات وليس مجرد نقل للمعلومات.
+        </p>
+        <p class="about-text-small">
+            منصتنا التعليمية الديناميكية تقدم لك أحدث الأدوات والمصادر لتدفعك نحو التفوق. بدعم من خبراء الإعلام الرقمي ومجتمع متفاعل، نضمن لك تقييماً دقيقاً ومحتوى تفاعلياً مبنياً على أسس التلعيب.
+        </p>
+        
+        <a asp-controller="@startController" asp-action="@startAction" class="btn-browse">تصفح الموديولات</a>
+    </div>
+</main>
